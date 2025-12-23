@@ -47,6 +47,7 @@ module derived_versioned::data_v1 {
 }
 
 module derived_versioned::upgraded {
+    // changed data_v0 -> data_v1
     use derived_versioned::{data_v1::{Self as data, Data}, versioned::{Self, Versioned}};
     use std::type_name;
 
@@ -72,11 +73,13 @@ module derived_versioned::upgraded {
 
     // Added migration functions
     public fun migrate<OLD: store + drop, NEW: store>(self: &mut MyStruct, new: NEW) {
+        assert!(type_name::with_defining_ids<NEW>() == type_name::with_defining_ids<Data>());
         let (_old, cap) = self.data.remove_value_for_upgrade<OLD>();
         self.data.upgrade(VERSION, new, cap);
     }
 
     public fun migrate_no_drop<OLD: store, NEW: store>(self: &mut MyStruct, new: NEW): OLD {
+        assert!(type_name::with_defining_ids<NEW>() == type_name::with_defining_ids<Data>());
         let (old, cap) = self.data.remove_value_for_upgrade<OLD>();
         self.data.upgrade(VERSION, new, cap);
         old
